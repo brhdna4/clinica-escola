@@ -28,16 +28,18 @@
   'use strict';
 
   /* ==================== CONTRATO DE DADOS ==================== */
-  var TABELAS = ['terapeutas', 'salas', 'pacientes', 'solicitacoes', 'agendamentos', 'usoSalas', 'usuarios'];
+  var TABELAS = ['terapeutas', 'salas', 'pacientes', 'solicitacoes', 'agendamentos', 'usoSalas', 'usuarios', 'bloqueios', 'historico'];
 
   var COLUNAS = {
     terapeutas:   ['id', 'nome', 'disponibilidade', 'ativo', 'tipo', 'semestre', 'professor', 'turma', 'codigo', 'periodo', 'professorId'],
     salas:        ['id', 'nome', 'ativa'],
     pacientes:    ['id', 'nome', 'idade', 'dataNascimento', 'cpf', 'nomeSocial', 'sexo', 'nomeMae', 'email', 'endereco', 'prontuario', 'telefone', 'terapeutaId', 'diaFix', 'horaFix', 'status', 'responsavel'],
-    solicitacoes: ['id', 'pacienteId', 'terapeutaId', 'data', 'hora', 'status', 'mensagem', 'salaId'],
-    agendamentos: ['id', 'pacienteId', 'terapeutaId', 'data', 'hora', 'salaId', 'status'],
+    solicitacoes: ['id', 'pacienteId', 'terapeutaId', 'data', 'hora', 'status', 'mensagem', 'salaId', 'solicitadoEm'],
+    agendamentos: ['id', 'pacienteId', 'terapeutaId', 'data', 'hora', 'salaId', 'status', 'confirmado', 'confirmadoEm', 'lembreteEnviadoEm'],
     usoSalas:     ['id', 'alunoId', 'salaId', 'data', 'horaInicio', 'duracaoMin', 'pacienteId', 'nota'],
-    usuarios:     ['id', 'nome', 'tipo', 'terapeutaId', 'codigo', 'ativo', 'extra']
+    usuarios:     ['id', 'nome', 'tipo', 'terapeutaId', 'codigo', 'ativo', 'extra'],
+    bloqueios:    ['id', 'tipo', 'terapeutaId', 'salaId', 'dataInicio', 'dataFim', 'horaInicio', 'horaFim', 'motivo'],
+    historico:    ['id', 'agendamentoId', 'pacienteId', 'acao', 'ator', 'dataHora', 'detalhes']
   };
 
   var NUMERICAS = { pacientes: ['idade'], usoSalas: ['duracaoMin'] };
@@ -202,6 +204,7 @@
   function carregar() {
     if (!cliente) return Promise.resolve(falha('CONFIG_MISSING', 'Supabase não configurado — operando somente com o cache local.'));
 
+    var cacheAtual = cache() || {};
     var buscas = TABELAS.map(function (t) {
       return cliente.from(t).select('*').then(function (r) {
         if (r.error) {
@@ -211,25 +214,36 @@
             if (/jwt|invalid.*token|not.*authenticated/i.test(r.error.message || '')) {
               avisar(api.onSessaoExpirada, 'Sessão expirada. Faça login novamente.');
             }
-            return { tabela: t, linhas: [] };
+            return { tabela: t, linhas: null, falha: true };
           }
           if (r.error.code === 'PGRST301' || /jwt expired|invalid jwt/i.test(r.error.message || '')) {
             avisar(api.onSessaoExpirada, 'Sessão expirada. Faça login novamente.');
           }
           throw new Error(t + ': ' + (r.error.message || 'falha na leitura'));
         }
-        return { tabela: t, linhas: tipoLista(r.data) };
+        return { tabela: t, linhas: tipoLista(r.data), falha: false };
       }).catch(function (e) {
-        // Rede/instância: mantém a tabela vazia em vez de abortar toda a carga.
-        return { tabela: t, linhas: [] };
+        // Rede/instância: preserva o cache local — falha de leitura não é dado vazio.
+        return { tabela: t, linhas: null, falha: true };
       });
     });
 
     return Promise.all(buscas).then(function (partes) {
       var estado = {};
+      var todasOk = partes.every(function (p) { return !p.falha; });
       partes.forEach(function (p) {
-        estado[p.tabela] = p.linhas.map(function (l) { return paraEntidade(l, p.tabela); });
+        if (p.falha) estado[p.tabela] = []; // não usado quando há falha (ver retorno abaixo)
+        else estado[p.tabela] = p.linhas.map(function (l) { return paraEntidade(l, p.tabela); });
       });
+      if (!todasOk) {
+        // Alguma leitura falhou: NÃO sobrescrever o cache com listas vazias.
+        // Devolve o cache atual (se houver) e sinaliza falha para quem chamou decidir.
+        var def = (function () {
+          var achou = TABELAS.some(function (t) { return tipoLista(cacheAtual[t]).length > 0; });
+          return achou ? ok(cacheAtual) : falha('NETWORK_ERROR', 'Falha ao ler os dados do Supabase — cache local preservado.');
+        })();
+        return def;
+      }
       TABELAS.forEach(function (t) { ultimaCarga[t] = mapaTabela(estado[t], t); });
       gravarCache(estado);
       return ok(estado);

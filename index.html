@@ -4,11 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Agendamento de consultas psicológicas na Clínica-Escola de Psicologia da Universidade Anhanguera. Atendimento social e gratuito." />
-<meta name="theme-color" content="#7c3aed" />
+<meta name="theme-color" content="#ea580c" />
 <meta property="og:title" content="Clínica-Escola de Psicologia · Agendamento" />
 <meta property="og:description" content="Agende sua consulta psicológica de forma rápida e segura." />
 <meta property="og:type" content="website" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>Clínica-Escola de Psicologia · Agendamento do Paciente</title>
 <link rel="preconnect" href="https://cxjybmupdffeoqpwrfji.supabase.co" crossorigin />
 <script src="https://cdn.tailwindcss.com"></script>
@@ -19,41 +25,63 @@
 <script src="js/clinica-db.js"></script>
 <script src="js/utils.js"></script>
 <style>
-  :focus-visible{ outline:2px solid var(--accent, #7c3aed); outline-offset:2px; border-radius:4px; }
-  :root{ --accent:#7c3aed; --accent2:#0ea5e9; --accent-soft:rgba(124,58,237,.12); --ink:#1e293b; --ink-soft:#475569; --ink-faint:#94a3b8; --hairline:rgba(15,23,42,.10); --hairline-strong:rgba(15,23,42,.18); }
+  :focus-visible{ outline:2px solid var(--accent, #ea580c); outline-offset:2px; border-radius:4px; }
+  :root{ --accent:#ea580c; --accent2:#dc2626; --accent-soft:rgba(234,88,12,.12); --ink:#1e293b; --ink-soft:#475569; --ink-faint:#94a3b8; --hairline:rgba(15,23,42,.10); --hairline-strong:rgba(15,23,42,.18); --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1); }
   *{ font-family:'Nunito', system-ui, sans-serif; }
-  body{ color:var(--ink); min-height:100vh;
-    background:radial-gradient(900px 500px at 90% -10%, rgba(124,58,237,.22), transparent 60%), radial-gradient(800px 600px at -10% 30%, rgba(14,165,233,.18), transparent 55%), linear-gradient(135deg,#f5f3ff 0%,#ffffff 40%,#e0f2fe 100%);
-    background-attachment:fixed; }
-  .glass{ background:rgba(255,255,255,.72); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.9); box-shadow:0 10px 34px rgba(76,29,149,.12); }
-  .glass-strong{ background:rgba(255,255,255,.86); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.95); box-shadow:0 12px 40px rgba(76,29,149,.16); }
-  .glass-input{ background:rgba(255,255,255,.8); border:1px solid var(--hairline-strong); color:var(--ink); transition:all .25s ease; }
-  .glass-input::placeholder{ color:var(--ink-faint); }
-  .glass-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:#fff; }
+  body{ color:var(--ink); min-height:100vh; background:#F8FAFC; }
+  .glass{ background:#FFFFFF; border:1px solid var(--hairline); box-shadow:0 4px 20px rgba(15,23,42,.06); }
+  .glass-strong{ background:#FFFFFF; border:1px solid var(--hairline); box-shadow:0 8px 28px rgba(15,23,42,.08); }
+  .glass-input{ background:#FFFFFF; border:1px solid var(--hairline-strong); color:var(--ink); transition:border-color .2s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s var(--ease-out); }
+    .glass-input::placeholder{ color:var(--ink-faint); opacity:.75; transition:opacity .45s var(--ease-out), color .45s var(--ease-out), transform .45s var(--ease-out); }
+  @keyframes phIn{ from{opacity:0; transform:translateX(8px);} to{opacity:.75; transform:translateX(0);} }
+  .wiz-step.active .glass-input::placeholder{ animation:phIn .5s var(--ease-out) both; }
+  .wiz-step.active .glass-input:focus::placeholder{ opacity:.3; transform:translateX(-6px); animation:none; }
+  .glass-input:focus::placeholder{ animation:none; opacity:.3; transform:translateX(-6px); }
+  @media (hover:hover) and (pointer:fine){ .glass-input:hover:not(:focus)::placeholder{ color:var(--accent); opacity:1; } }
+  .glass-input:not(:placeholder-shown)::placeholder{ opacity:0; }
+    /* Foco: linha neon suave em degradê a percorrer a borda em loop */
+  @property --neon-angle{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
+  @keyframes neonBorderSpin{ to{ --neon-angle:360deg; } }
+  .glass-input, .splash-input{ caret-color:var(--accent); }
+  .glass-input:focus, .splash-input:focus{
+    outline:none;
+    border-color:color-mix(in srgb, var(--accent) 32%, transparent);
+    background:
+      linear-gradient(#fff,#fff) padding-box,
+      conic-gradient(from var(--neon-angle), transparent 0deg, transparent 250deg, color-mix(in srgb, var(--accent) 55%, white) 290deg, var(--accent) 315deg, var(--accent2) 335deg, transparent 360deg) border-box;
+    border:1px solid transparent;
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
+    animation:neonBorderSpin 3.2s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .glass-input:focus, .splash-input:focus{ animation:none; }
+  }
   select.glass-input option{ background:#fff; color:var(--ink); }
-  .btn{ transition:all .25s ease; display:inline-flex; align-items:center; gap:.45rem; font-weight:800; }
-  .btn:hover{ transform:translateY(-1px); } .btn:active{ transform:translateY(0) scale(.97); }
-  .btn-primary{ background:linear-gradient(135deg,#7c3aed,#0ea5e9); color:#fff; box-shadow:0 6px 20px rgba(124,58,237,.35); }
+  .btn{ transition:transform .18s var(--ease-out), background-color .18s var(--ease-out), border-color .18s var(--ease-out), opacity .18s var(--ease-out); display:inline-flex; align-items:center; gap:.45rem; font-weight:800; }
+  @media (hover:hover) and (pointer:fine){ .btn:hover{ transform:translateY(-1px); } }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:linear-gradient(135deg,#ea580c,#dc2626); color:#fff; box-shadow:0 6px 20px rgba(234,88,12,.30); }
   .btn-ghost{ background:rgba(15,23,42,.05); border:1px solid var(--hairline-strong); color:var(--ink); }
-  .grad-text{ background:linear-gradient(90deg,#7c3aed,#0ea5e9,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .fade-in{ animation:fadeIn .4s ease both; }
+  .grad-text{ background:linear-gradient(90deg,#ea580c,#dc2626); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .fade-in{ animation:fadeIn .3s var(--ease-out) both; }
   @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
   .toast-in{ animation:toastIn .3s ease both; }
   @keyframes toastIn{ from{opacity:0; transform:translateX(20px);} to{opacity:1; transform:none;} }
-  .seg-btn{ transition:all .25s ease; color:var(--ink-soft); border:1px solid transparent; font-weight:800; }
-  .seg-btn.active{ background:var(--accent-soft); color:var(--accent); border-color:rgba(124,58,237,.5); font-weight:900; box-shadow:0 0 16px rgba(124,58,237,.25); }
-  .seg-btn:not(.active):hover{ background:rgba(15,23,42,.06); color:var(--ink); }
+  .seg-btn{ transition:transform .18s var(--ease-out), background-color .18s var(--ease-out), border-color .18s var(--ease-out), color .18s var(--ease-out), box-shadow .18s var(--ease-out); color:var(--ink-soft); border:1px solid transparent; font-weight:800; min-height:48px; }
+  .seg-btn.active{ background:var(--accent-soft); color:var(--accent); border-color:rgba(234,88,12,.5); font-weight:900; box-shadow:0 2px 12px rgba(234,88,12,.18); }
+  .seg-btn:active{ transform:scale(.97); }
+  @media (hover:hover) and (pointer:fine){ .seg-btn:not(.active):hover{ background:rgba(15,23,42,.06); color:var(--ink); } }
   .pill{ display:inline-flex; padding:.15rem .6rem; border-radius:999px; font-size:.7rem; font-weight:800; }
   .pill-agendado{ background:rgba(59,130,246,.12); color:#1d4ed8; border:1px solid rgba(59,130,246,.35); }
   .pill-triagem{ background:rgba(14,165,233,.12); color:#0369a1; border:1px solid rgba(14,165,233,.35); }
   .pill-desistiu{ background:rgba(225,29,72,.12); color:#be123c; border:1px solid rgba(225,29,72,.35); }
   .search-result{ transition:background .15s; cursor:pointer; }
-  .search-result:hover{ background:rgba(124,58,237,.08); }
+  .search-result:hover{ background:rgba(234,88,12,.08); }
   .wiz-step{ display:none; }
   .wiz-step.active{ display:block; animation:wizIn .4s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes wizIn{ from{opacity:0; transform:translateX(24px) scale(.98);} to{opacity:1; transform:none;} }
-  .wiz-dot{ width:8px; height:8px; border-radius:50%; background:rgba(15,23,42,.18); transition:all .3s; display:inline-block; }
-  .wiz-dot.active{ background:var(--accent); width:22px; border-radius:999px; box-shadow:0 0 10px rgba(124,58,237,.5); }
+  .wiz-dot{ width:8px; height:8px; border-radius:50%; background:rgba(15,23,42,.18); transition:width .25s var(--ease-out), background-color .25s var(--ease-out); display:inline-block; }
+  .wiz-dot.active{ background:var(--accent); width:22px; border-radius:999px; box-shadow:0 0 8px rgba(234,88,12,.45); }
   /* Modal de CEP */
   .cep-overlay{ position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; padding:1rem; background:rgba(15,23,42,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:cepFade .2s ease both; }
   @keyframes cepFade{ from{opacity:0;} to{opacity:1;} }
@@ -62,28 +90,50 @@
   #mCepMsg{ min-height:1.05rem; }
   #mCepMsg.is-err{ color:#b91c1c; }
   #mCepMsg.is-ok{ color:#047857; }
-  .orbs{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-  .orb{ position:absolute; border-radius:50%; filter:blur(90px); opacity:.3; animation:floatOrb 20s ease-in-out infinite; }
-  .orb1{ width:440px; height:440px; background:#a78bfa; top:-140px; right:-90px; }
-  .orb2{ width:400px; height:400px; background:#38bdf8; bottom:-160px; left:-110px; animation-delay:-10s; }
-  @keyframes floatOrb{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(50px,-36px) scale(1.14);} }
+  .orbs{ display:none; }
   header, main, footer{ position:relative; z-index:1; }
   /* FLIP CARD */
   .flip-card{ perspective:1800px; }
-  .flip-inner{ position:relative; transition:transform .9s cubic-bezier(.4,.1,.2,1); transform-style:preserve-3d; min-height:440px; }
+  .flip-inner{ position:relative; transition:transform .55s var(--ease-out); transform-style:preserve-3d; min-height:440px; }
   .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
   .flip-face{ backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-  .flip-front{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.25rem; background:rgba(255,255,255,.72); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.9); border-radius:1.5rem; box-shadow:0 12px 40px rgba(76,29,149,.16); cursor:pointer; z-index:2; }
+  .flip-front{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.25rem; background:#FFFFFF; border:1px solid var(--hairline); border-radius:1.5rem; box-shadow:0 10px 32px rgba(15,23,42,.08); cursor:pointer; z-index:2; }
   .flip-back{ transform:rotateY(180deg); visibility:hidden; }
   .flip-card.flipped .flip-back{ visibility:visible; }
-  .logo-big{ max-width:52%; height:auto; transition:transform .35s ease; filter:drop-shadow(0 8px 24px rgba(0,0,0,.12)); }
-  .flip-front:hover .logo-big{ transform:scale(1.06); }
+  .logo-big{ max-width:52%; height:auto; transition:transform .25s var(--ease-out); filter:drop-shadow(0 8px 24px rgba(0,0,0,.12)); }
+  @media (hover:hover) and (pointer:fine){ .flip-front:hover .logo-big{ transform:scale(1.04); } }
   .point-arrow{ animation:pointBounce 1.4s ease-in-out infinite; color:var(--accent); }
   @keyframes pointBounce{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(12px);} }
-  .pulse-text{ animation:pulseText 2s ease-in-out infinite; }
-  @keyframes pulseText{ 0%,100%{ opacity:.65;} 50%{ opacity:1; } }
-  .logo-ring{ position:absolute; width:200px; height:200px; border-radius:50%; border:2px solid rgba(124,58,237,.35); animation:ringPulse 2.2s ease-out infinite; pointer-events:none; }
-  @keyframes ringPulse{ 0%{ transform:scale(.85); opacity:.8;} 100%{ transform:scale(1.4); opacity:0;} }
+  .pulse-text{ /* sem pulso continuo: texto estavel */ }
+  .logo-ring{ position:absolute; width:200px; height:200px; border-radius:50%; border:2px solid rgba(234,88,12,.35); pointer-events:none; }
+  .sigilo-callout{ display:flex; align-items:flex-start; gap:.75rem; text-align:left; background:#F1F5F9; border:1px solid var(--hairline); border-radius:1rem; padding:.85rem 1rem; color:var(--ink-soft); }
+  .sigilo-callout .sigilo-icon{ flex:0 0 auto; width:2rem; height:2rem; border-radius:.65rem; display:flex; align-items:center; justify-content:center; background:#FFFFFF; color:var(--accent); border:1px solid var(--hairline); }
+  .info-steps{ display:grid; grid-template-columns:1fr; gap:.75rem; text-align:left; }
+  @media (min-width:480px){ .info-steps{ grid-template-columns:1fr 1fr; } }
+  .info-step{ background:#F8FAFC; border:1px solid var(--hairline); border-radius:1rem; padding:1rem; }
+  .info-step-icon{ width:2.25rem; height:2.25rem; border-radius:.75rem; display:flex; align-items:center; justify-content:center; background:var(--accent-soft); color:var(--accent); margin-bottom:.6rem; }
+
+  /* === Melhorias: erro no campo, progresso nomeado, aviso de horario === */
+  .glass-input.is-invalid{ border-color:#dc2626 !important; box-shadow:0 0 0 3px rgba(220,38,38,.16) !important; }
+  .field-error{ display:none; color:#b91c1c; font-size:.75rem; font-weight:800; margin-top:.3rem; line-height:1.35; }
+  .field-error.show{ display:flex; align-items:flex-start; gap:.3rem; }
+  .field-error svg{ flex:0 0 auto; margin-top:.1rem; }
+  .wiz-progress-track{ height:8px; border-radius:999px; background:rgba(15,23,42,.10); overflow:hidden; }
+  .wiz-progress-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .35s var(--ease-out); }
+  .wiz-step-title{ font-size:.82rem; font-weight:900; color:var(--accent); letter-spacing:.02em; }
+  .draft-note{ display:none; align-items:center; gap:.4rem; font-size:.75rem; font-weight:800; color:var(--ink-soft); }
+  .draft-note.show{ display:flex; }
+  .draft-note svg{ color:var(--accent); flex:0 0 auto; }
+  .next-appt-card{ border-radius:1rem; padding:1rem; background:#FFFFFF; border:1px solid rgba(16,185,129,.45); box-shadow:0 4px 16px rgba(15,23,42,.06); }
+  .next-appt-card .next-label{ display:flex; align-items:center; gap:.4rem; font-size:.75rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#047857; }
+  .next-appt-card .next-when{ font-size:1.15rem; font-weight:900; color:var(--ink); line-height:1.25; margin-top:.25rem; }
+  .seg-btn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent); border-color:rgba(234,88,12,.5); }
+  :focus-visible{ outline:2px solid color-mix(in srgb, var(--accent) 65%, white) !important; outline-offset:2px; }
+  .glass-input:focus-visible, .splash-input:focus-visible{ outline:none !important; }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+    .point-arrow{ animation:none !important; }
+  }
 </style>
 <style>
 /* ===== Responsividade (aditivo) — nao altera o visual em desktop ===== */
@@ -185,7 +235,10 @@ img{max-width:100%;height:auto;}
   </div>
 
   <footer class="mt-10 text-center text-xs font-bold" style="color:var(--ink-faint)">
-    <p class="mb-1 flex items-center justify-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Sigilo garantido — coletamos apenas dados de contato e agendamento.</p>
+    <div class="sigilo-callout mb-3" role="note">
+      <span class="sigilo-icon" aria-hidden="true"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+      <p class="text-sm leading-snug"><strong style="color:var(--ink)">Sigilo garantido</strong> — coletamos apenas dados de contato e agendamento.</p>
+    </div>
     <p>Os dados são sincronizados em tempo real com a equipe da clínica via Supabase.</p>
   </footer>
 </main>
@@ -193,11 +246,31 @@ img{max-width:100%;height:auto;}
 <!-- Modal de informacao "Como funciona" -->
 <div id="infoModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="display:none;">
   <div id="infoModalBg" class="absolute inset-0" style="background:rgba(15,23,42,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);"></div>
-  <div class="relative glass-strong rounded-2xl w-full max-w-sm p-5 pt-6 text-center fade-in">
+  <div class="relative glass-strong rounded-2xl w-full max-w-md p-5 pt-6 text-center fade-in">
     <button id="infoModalClose" type="button" class="btn btn-ghost absolute top-3 right-3 rounded-lg w-9 h-9 items-center justify-center p-0" aria-label="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-black mb-4" style="color:var(--accent)"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Como funciona</div>
-    <p class="text-sm font-bold mb-2 text-left" style="color:var(--ink-soft)"><span class="pill pill-triagem mr-1.5">Novo paciente</span>Cadastre-se passo a passo.</p>
-    <p class="text-sm font-bold text-left" style="color:var(--ink-soft)"><span class="pill pill-agendado mr-1.5">Já sou paciente</span>Busque seu nome e solicite um horário disponível.</p>
+    <div class="info-steps mb-2">
+      <div class="info-step">
+        <span class="info-step-icon" aria-hidden="true"><i data-lucide="user-plus" class="w-5 h-5"></i></span>
+        <p class="text-sm font-black mb-1" style="color:var(--ink)">Novo paciente</p>
+        <p class="text-sm font-bold leading-snug" style="color:var(--ink-soft)">Cadastre-se passo a passo.</p>
+      </div>
+      <div class="info-step">
+        <span class="info-step-icon" aria-hidden="true"><i data-lucide="search" class="w-5 h-5"></i></span>
+        <p class="text-sm font-black mb-1" style="color:var(--ink)">Já sou paciente</p>
+        <p class="text-sm font-bold leading-snug" style="color:var(--ink-soft)">Busque seu nome e solicite um horário disponível.</p>
+      </div>
+      <div class="info-step">
+        <span class="info-step-icon" aria-hidden="true"><i data-lucide="calendar-check" class="w-5 h-5"></i></span>
+        <p class="text-sm font-black mb-1" style="color:var(--ink)">Escolha o horário</p>
+        <p class="text-sm font-bold leading-snug" style="color:var(--ink-soft)">Veja os horários livres e confirme a solicitação.</p>
+      </div>
+      <div class="info-step">
+        <span class="info-step-icon" aria-hidden="true"><i data-lucide="bell-ring" class="w-5 h-5"></i></span>
+        <p class="text-sm font-black mb-1" style="color:var(--ink)">Acompanhe</p>
+        <p class="text-sm font-bold leading-snug" style="color:var(--ink-soft)">A equipe responde pela clínica. Volte para ver o status.</p>
+      </div>
+    </div>
   </div>
 </div>
 <div id="toastRoot" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 w-[320px] max-w-[90vw]"></div>
@@ -342,8 +415,14 @@ function intervaloSobrepoe(inicioA, durA, inicioB, durB){
 
 /* Consultórios ativos e ocupação — o site só oferece horários com consultório livre */
 function salasAtivas(){ return (state.salas||[]).filter(s=>s && s.ativa!==false); }
+function bloqueioEm(data, hora, terapeutaId, salaId){
+  if(!data || !hora) return false;
+  return (state.bloqueios||[]).some(b=> data>=(b.dataInicio||'') && data<=(b.dataFim||b.dataInicio||'') && (!b.horaInicio || hora>=b.horaInicio) && (!b.horaFim || hora<=b.horaFim) && (!b.terapeutaId || b.terapeutaId===terapeutaId) && (!b.salaId || b.salaId===salaId));
+}
+function registrarHistorico(agendamentoId, pacienteId, acao, ator, detalhes){ if(!Array.isArray(state.historico)) state.historico=[]; state.historico.push({id:uid(), agendamentoId:agendamentoId||null, pacienteId:pacienteId||null, acao:String(acao||''), ator:ator||'Paciente', dataHora:new Date().toISOString(), detalhes:detalhes||''}); }
 function salaOcupada(salaId, data, hora, duracaoMin){
   const dur=Number(duracaoMin)||30;
+  if(bloqueioEm(data, hora, null, salaId)) return true;
   return state.agendamentos.some(a=>a.salaId===salaId && a.data===data && a.status!=='desistiu' && intervaloSobrepoe(hora, dur, a.hora, 30))
       || state.usoSalas.some(u=>u.salaId===salaId && u.data===data && intervaloSobrepoe(hora, dur, u.horaInicio, Number(u.duracaoMin)||50));
 }
@@ -372,7 +451,8 @@ function pacienteInfoHTML(p){
     }catch(e){}
     const tt = proximo.terapeutaId ? (state.terapeutas.find(x=>x.id===proximo.terapeutaId)||{}).nome : 'A definir';
     const sala = proximo.salaId ? (state.salas.find(x=>x.id===proximo.salaId)||{}).nome : '';
-    agHtml += `<div class="mt-3 rounded-xl p-3" style="background:linear-gradient(90deg,rgba(37,211,102,.24),rgba(14,165,233,.16));border:1px solid rgba(37,211,102,.7)"><p class="text-xs font-black mb-1" style="color:#065f46">Próximo atendimento</p><div class="flex flex-wrap items-center gap-2"><span class="text-base font-black" style="color:#065f46">${esc(dataFmt)} às ${esc(proximo.hora||'')}</span><span class="pill pill-agendado">Confirmado</span>${tt!=='A definir'?'<span class="text-xs font-bold" style="color:#065f46">• '+esc(tt)+'</span>':''}${sala?'<span class="text-xs font-bold" style="color:#065f46">• '+esc(sala)+'</span>':''}</div></div>`;
+    let diaSemana=''; try{ const _d=new Date(proximo.data+'T12:00:00'); if(!isNaN(_d)) diaSemana=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][_d.getDay()]; }catch(e){}
+    agHtml += `<div class="next-appt-card mt-3" role="note" aria-label="Seu próximo horário"><p class="next-label">${icon('calendar-clock','w-4 h-4')} Seu próximo horário</p><p class="next-when">${diaSemana?esc(diaSemana)+' · ':''}${esc(dataFmt)} às ${esc(proximo.hora||'')}</p><div class="flex flex-wrap items-center gap-2 mt-1.5"><span class="pill pill-agendado">Confirmado</span>${tt!=='A definir'?'<span class="text-xs font-bold" style="color:var(--ink-soft)">Terapeuta: '+esc(tt)+'</span>':''}${sala?'<span class="text-xs font-bold" style="color:var(--ink-soft)">• '+esc(sala)+'</span>':''}</div><div class="flex flex-wrap items-center gap-2 mt-2">${proximo.confirmado?'<span class="text-xs font-black" style="color:#065f46">Você já confirmou presença</span>':`<button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(34,197,94,.18);color:#065f46;border:1px solid rgba(34,197,94,.5)" onclick="confirmarPresencaPaciente('${esc(proximo.id)}')">Confirmar presença</button>`}${proximo.data>=hojeIso?`<button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(239,68,68,.14);color:#991b1b;border:1px solid rgba(239,68,68,.4)" onclick="cancelarAgendamentoPaciente('${esc(proximo.id)}')">Cancelar horário</button>`:''}</div></div>`;
   }
   if(meusAgendamentos.length){
     agHtml += `<div class="mt-3 space-y-2"><p class="text-xs font-black" style="color:var(--ink)">Meus agendamentos</p>${meusAgendamentos.map(a=>{
@@ -402,15 +482,25 @@ function pacienteInfoHTML(p){
       }catch(e){}
       const podeCancelar = String(s.status||'').toLowerCase()==='pendente';
       const ehSugerida = String(s.status||'').toLowerCase()==='sugerida';
-      return `<div class="rounded-lg px-3 py-2 text-xs font-bold space-y-1" style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.28)"><div class="flex flex-wrap items-center gap-2"><span class="ink-faint">Solicitado: ${esc(dataFmt)} ${s.hora?'às '+esc(s.hora):''}</span><span class="pill ${stS[0]}">${stS[1]}</span>${s.mensagem?'<span class="ink-faint italic">'+esc(s.mensagem)+'</span>':''}</div>${ehSugerida?`<div class="rounded-lg px-2 py-1.5" style="background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.4)"><p class="text-[11px] font-black" style="color:#0369a1">Horário sugerido pela equipe</p><p class="text-xs" style="color:#0369a1">${esc(dataFmt)} ${s.hora?'às '+esc(s.hora):''}</p><div class="flex flex-wrap gap-2 mt-1"><button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(34,197,94,.18);color:#065f46;border:1px solid rgba(34,197,94,.5)" onclick="aceitarSugestao('${esc(s.id)}')">Aceitar sugestão</button><button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(239,68,68,.14);color:#991b1b;border:1px solid rgba(239,68,68,.4)" onclick="recusarSugestao('${esc(s.id)}')">Recusar</button></div></div>`:''}${podeCancelar?`<button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(239,68,68,.12);color:#991b1b;border:1px solid rgba(239,68,68,.4)" onclick="cancelarSolicitacaoPaciente('${esc(s.id)}')">Cancelar solicitação</button>`:''}</div>`;
+      return `<div class="rounded-lg px-3 py-2 text-xs font-bold space-y-1" style="background:rgba(234,88,12,.08);border:1px solid rgba(234,88,12,.28)"><div class="flex flex-wrap items-center gap-2"><span class="ink-faint">Solicitado: ${esc(dataFmt)} ${s.hora?'às '+esc(s.hora):''}</span><span class="pill ${stS[0]}">${stS[1]}</span>${s.mensagem?'<span class="ink-faint italic">'+esc(s.mensagem)+'</span>':''}</div>${ehSugerida?`<div class="rounded-lg px-2 py-1.5" style="background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.4)"><p class="text-[11px] font-black" style="color:#0369a1">Horário sugerido pela equipe</p><p class="text-xs" style="color:#0369a1">${esc(dataFmt)} ${s.hora?'às '+esc(s.hora):''}</p><div class="flex flex-wrap gap-2 mt-1"><button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(34,197,94,.18);color:#065f46;border:1px solid rgba(34,197,94,.5)" onclick="aceitarSugestao('${esc(s.id)}')">Aceitar sugestão</button><button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(239,68,68,.14);color:#991b1b;border:1px solid rgba(239,68,68,.4)" onclick="recusarSugestao('${esc(s.id)}')">Recusar</button></div></div>`:''}${podeCancelar?`<button class="text-[11px] px-2 py-1 rounded-md font-black" style="background:rgba(239,68,68,.12);color:#991b1b;border:1px solid rgba(239,68,68,.4)" onclick="cancelarSolicitacaoPaciente('${esc(s.id)}')">Cancelar solicitação</button>`:''}</div>`;
     }).join('')}</div>`;
   }
-  return `<div class="rounded-xl p-4 text-sm" style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.25)"><p class="font-black mb-1">${esc(p.nome)} <span class="pill ${st[0]}">${st[1]}</span></p><p class="text-xs font-bold" style="color:var(--ink-soft)">${p.terapeutaId?'Terapeuta definido — sua solicitação vai direto a ele.':'Ainda sem terapeuta — sua solicitação vai para a triagem da clínica.'}</p>${agHtml}</div>`;
+  if(!proximo){
+    const pendSug = minhasSolicitacoes.find(s=>['pendente','sugerida'].includes(String(s.status||'').toLowerCase()));
+    if(pendSug){
+      let _df = pendSug.data||''; try{ if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(_df)){ const [y,m,d]=_df.split('-'); _df=d+'/'+m+'/'+y; } }catch(e){}
+      const _st = String(pendSug.status||'').toLowerCase()==='sugerida' ? 'A equipe sugeriu um horário para você. Confira abaixo e aceite ou recuse.' : 'Sua solicitação está na triagem. A equipe vai analisar e responder pela clínica.';
+      agHtml += `<div class="mt-3 rounded-xl p-3" style="background:#F1F5F9;border:1px solid var(--hairline)" role="note"><p class="text-xs font-black flex items-center gap-1.5" style="color:var(--ink)">${icon('bell-ring','w-4 h-4')} ${esc(_st)}</p><p class="text-xs font-bold mt-1" style="color:var(--ink-soft)">Horário solicitado: ${esc(_df)}${pendSug.hora?' às '+esc(pendSug.hora):''}</p></div>`;
+    } else if(p.status==='triagem'){
+      agHtml += `<div class="mt-3 rounded-xl p-3" style="background:#F1F5F9;border:1px solid var(--hairline)" role="note"><p class="text-xs font-black flex items-center gap-1.5" style="color:var(--ink)">${icon('bell-ring','w-4 h-4')} Em triagem</p><p class="text-xs font-bold mt-1" style="color:var(--ink-soft)">A clínica está analisando seu cadastro. Quando houver um horário, ele aparece aqui. Você também pode solicitar um horário logo abaixo.</p></div>`;
+    }
+  }
+  return `<div class="rounded-xl p-4 text-sm" style="background:rgba(234,88,12,.06);border:1px solid rgba(234,88,12,.25)"><p class="font-black mb-1">${esc(p.nome)} <span class="pill ${st[0]}">${st[1]}</span></p><p class="text-xs font-bold" style="color:var(--ink-soft)">${p.terapeutaId?'Terapeuta definido — sua solicitação vai direto a ele.':'Ainda sem terapeuta — sua solicitação vai para a triagem da clínica.'}</p>${agHtml}</div>`;
 }
 function normalizeState(raw){
   if(!raw || typeof raw!=='object') return null;
-  const s = Object.assign({ terapeutas:[], salas:[], pacientes:[], solicitacoes:[], agendamentos:[], usoSalas:[], usuarios:[] }, raw);
-  ['terapeutas','salas','pacientes','solicitacoes','agendamentos','usoSalas','usuarios'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
+  const s = Object.assign({ terapeutas:[], salas:[], pacientes:[], solicitacoes:[], agendamentos:[], usoSalas:[], usuarios:[], bloqueios:[], historico:[] }, raw);
+  ['terapeutas','salas','pacientes','solicitacoes','agendamentos','usoSalas','usuarios','bloqueios','historico'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
   s.pacientes = s.pacientes.filter(p=>p && typeof p==='object');
   s.solicitacoes = s.solicitacoes.filter(x=>x && typeof x==='object');
   s.agendamentos = s.agendamentos.filter(x=>x && typeof x==='object');
@@ -440,7 +530,7 @@ function toast(msg, tipo){
   el.className = `glass-strong rounded-xl px-4 py-3 text-sm font-bold border ${cores[tipo||'info']} toast-in flex items-start gap-2`;
   el.innerHTML = `${icon(icones[tipo||'info'],'w-4 h-4 mt-0.5 shrink-0')}<span>${esc(msg)}</span>`;
   $('toastRoot').appendChild(el);
-  setTimeout(()=>{ el.style.transition='all .3s'; el.style.opacity='0'; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(),300); }, 3400);
+  setTimeout(()=>{ el.style.transition='opacity .3s var(--ease-out), transform .3s var(--ease-out)'; el.style.opacity='0'; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(),300); }, 3400);
 }
 
 function horasLivres(data, terapeutaId, excluirSolicitacaoId){
@@ -454,6 +544,7 @@ function horasLivres(data, terapeutaId, excluirSolicitacaoId){
   state.solicitacoes.forEach(s=>{ if(s.data===data && s.id!==excluirSolicitacaoId && ['pendente','sugerida'].includes(s.status) && (!terapeutaId || s.terapeutaId===terapeutaId)) ocup.add(s.hora); });
   return pool.filter(h=>{
     if(ocup.has(h)) return false;
+    if(bloqueioEm(data, h, terapeutaId, null)) return false;
     if(!temSalaLivre(data, h)) return false;
     if(terapeutaId && state.usoSalas.some(u=>u.data===data && u.alunoId===terapeutaId && intervaloSobrepoe(h, 30, u.horaInicio, Number(u.duracaoMin)||50))) return false;
     return true;
@@ -462,6 +553,58 @@ function horasLivres(data, terapeutaId, excluirSolicitacaoId){
 
 let path = 'novo', selectedPacienteId = null, selectedPaciente = null;
 let wizStep=1, wizMenor=false;
+const WIZ_TITLES = ['Seu nome','CPF e nascimento','Contato','Endereço','Responsável','Confirmação'];
+const WIZ_TOTAL = 6;
+const DRAFT_KEY = 'clinicaRascunhoCadastro_v1';
+const DRAFT_FIELDS = ['fNome','fNomeSocial','fSexo','fCpf','fDataNasc','fMae','fTel','fEmail','fPront','fLogradouro','fNumero','fComplemento','fBairro','fCep','fCidade','fUf','fRespNome','fRespCpf','fRespTel','fRespEmail'];
+function campoErro(id, msg){
+  const el = $(id); if(!el) return;
+  el.classList.add('is-invalid'); el.setAttribute('aria-invalid','true');
+  let err = el.parentElement ? el.parentElement.querySelector('.field-error[data-for="'+id+'"]') : null;
+  if(!err && el.parentElement){
+    err = document.createElement('p'); err.className='field-error'; err.dataset.for=id; err.id='err-'+id;
+    el.insertAdjacentElement('afterend', err);
+  }
+  if(err){ err.innerHTML = icon('alert-circle','w-3.5 h-3.5') + '<span>' + esc(msg||'Confira este campo.') + '</span>'; err.classList.add('show'); el.setAttribute('aria-describedby','err-'+id); }
+}
+function campoOk(id){
+  const el = $(id); if(!el) return;
+  el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid');
+  const err = el.parentElement ? el.parentElement.querySelector('.field-error[data-for="'+id+'"]') : null;
+  if(err){ err.classList.remove('show'); err.textContent=''; }
+  el.removeAttribute('aria-describedby');
+}
+function limparErrosWizard(){ DRAFT_FIELDS.forEach(campoOk); }
+function salvarRascunho(){
+  if(path!=='novo') return;
+  const d={wizStep: wizStep, wizMenor: wizMenor, salvoEm: Date.now(), vals:{}};
+  DRAFT_FIELDS.forEach(id=>{ const el=$(id); if(el) d.vals[id]=el.value; });
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){}
+  const n=$('draftNote'); if(n) n.classList.add('show');
+}
+function carregarRascunho(){
+  try{
+    const raw=localStorage.getItem(DRAFT_KEY); if(!raw) return null;
+    const d=JSON.parse(raw); if(!d || !d.vals) return null;
+    // rascunho vale por 7 dias
+    if(d.salvoEm && (Date.now()-d.salvoEm) > 7*24*60*60*1000){ localStorage.removeItem(DRAFT_KEY); return null; }
+    return d;
+  }catch(e){ return null; }
+}
+function aplicarRascunho(d){
+  if(!d) return;
+  Object.keys(d.vals||{}).forEach(id=>{ const el=$(id); if(el && d.vals[id]!=null) el.value=d.vals[id]; });
+  if(d.wizStep && d.wizStep>1 && d.wizStep<6) wizGo(d.wizStep);
+  const n=$('draftNote'); if(n) n.classList.add('show');
+}
+function apagarRascunho(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} const n=$('draftNote'); if(n) n.classList.remove('show'); }
+function atualizarProgressoWizard(n){
+  const fill=$('wizProgressFill'); if(fill) fill.style.width = Math.round((n/WIZ_TOTAL)*100)+'%';
+  const label=$('wizProgressLabel'); if(label) label.textContent = 'Passo '+n+' de '+WIZ_TOTAL+' — '+(WIZ_TITLES[n-1]||'');
+  const trk=$('wizProgressTrack'); if(trk) trk.setAttribute('aria-valuenow', String(n));
+  const sr=$('wizProgressSr'); if(sr) sr.textContent = 'Passo '+n+' de '+WIZ_TOTAL+': '+(WIZ_TITLES[n-1]||'');
+  document.querySelectorAll('.wiz-dot').forEach((el,i)=>{ el.setAttribute('aria-label', 'Passo '+(i+1)+': '+(WIZ_TITLES[i]||'')); el.setAttribute('aria-current', (i+1===n)?'step':'false'); });
+}
 
 function wizGo(n){
   wizStep=n;
@@ -470,15 +613,51 @@ function wizGo(n){
   const b=$('wizBack'); if(b) b.style.visibility = n===1?'hidden':'visible';
   const nx=$('wizNext'); if(nx) nx.style.display = n===6?'none':'';
   const fn=$('wizFinish'); if(fn){ fn.style.display = n===6?'':'none'; fn.classList.toggle('hidden', n!==6); }
+  atualizarProgressoWizard(n);
+  salvarRascunho();
   if(n===6) atualizaResumoCad();
+  // foco no primeiro campo do passo (sem roubar foco na abertura inicial)
+  const ativo=document.querySelector('.wiz-step.active input, .wiz-step.active select');
+  if(ativo){ try{ ativo.focus({preventScroll:true}); }catch(e){ try{ativo.focus();}catch(_){} } }
 }
 function wizNext(){
   const v=id=>($(id)&&$(id).value.trim())||'';
-  if(wizStep===1){ if(v('fNome').length<3){ toast('Informe seu nome completo.','warn'); return; } if(!v('fSexo')){ toast('Selecione o sexo atribuído.','warn'); return; } }
-  if(wizStep===2){ if(!validaCpf(v('fCpf'))){ toast('Informe um CPF válido (com dígitos verificadores).','warn'); return; } const idade=idadeFromData($('fDataNasc').value); if(idade==null){ toast('Informe uma data de nascimento válida (DD/MM/AAAA).','warn'); return; } wizMenor = idade<18; wizGo(3); return; }
-  if(wizStep===3){ if(v('fMae').length<3){ toast('Informe o nome completo da mãe.','warn'); return; } if(!validaTel(v('fTel'))){ toast('Informe um telefone/WhatsApp válido com DDD.','warn'); return; } if(!validaEmail(v('fEmail'))){ toast('Informe um e-mail válido ou deixe em branco.','warn'); return; } abrirModalCep(()=>wizGo(4)); return; }
-  if(wizStep===4){ if(v('fLogradouro').length<3 || !v('fNumero') || v('fBairro').length<2 || onlyDigits(v('fCep')).length!==8 || v('fCidade').length<2 || v('fUf').length!==2){ toast('Preencha o endereço completo (logradouro, nº, bairro, CEP com 8 dígitos, cidade e UF).','warn'); return; } wizGo(wizMenor?5:6); return; }
-  if(wizStep===5 && wizMenor){ if(v('fRespNome').length<3 || !validaCpf(v('fRespCpf')) || !validaTel(v('fRespTel'))){ toast('Menor de idade: preencha nome, CPF e telefone do responsável.','err'); return; } wizGo(6); return; }
+  salvarRascunho();
+  if(wizStep===1){
+    if(v('fNome').length<3){ campoErro('fNome','Informe seu nome completo.'); toast('Informe seu nome completo.','warn'); const el=$('fNome'); if(el) el.focus(); return; } campoOk('fNome');
+    if(!v('fSexo')){ campoErro('fSexo','Selecione o sexo atribuído.'); toast('Selecione o sexo atribuído.','warn'); const el=$('fSexo'); if(el) el.focus(); return; } campoOk('fSexo');
+  }
+  if(wizStep===2){
+    if(!validaCpf(v('fCpf'))){ campoErro('fCpf','Informe um CPF válido, com os dígitos verificadores.'); toast('Informe um CPF válido (com dígitos verificadores).','warn'); const el=$('fCpf'); if(el) el.focus(); return; } campoOk('fCpf');
+    const idade=idadeFromData($('fDataNasc').value);
+    if(idade==null){ campoErro('fDataNasc','Informe uma data válida no formato DD/MM/AAAA.'); toast('Informe uma data de nascimento válida (DD/MM/AAAA).','warn'); const el=$('fDataNasc'); if(el) el.focus(); return; } campoOk('fDataNasc');
+    wizMenor = idade<18; wizGo(3); return;
+  }
+  if(wizStep===3){
+    if(v('fMae').length<3){ campoErro('fMae','Informe o nome completo da mãe.'); toast('Informe o nome completo da mãe.','warn'); const el=$('fMae'); if(el) el.focus(); return; } campoOk('fMae');
+    if(!validaTel(v('fTel'))){ campoErro('fTel','Informe um telefone ou WhatsApp válido, com DDD.'); toast('Informe um telefone/WhatsApp válido com DDD.','warn'); const el=$('fTel'); if(el) el.focus(); return; } campoOk('fTel');
+    if(!validaEmail(v('fEmail'))){ campoErro('fEmail','Informe um e-mail válido ou deixe em branco.'); toast('Informe um e-mail válido ou deixe em branco.','warn'); const el=$('fEmail'); if(el) el.focus(); return; } campoOk('fEmail');
+    abrirModalCep(()=>wizGo(4)); return;
+  }
+  if(wizStep===4){
+    let okEnd=true;
+    if(v('fLogradouro').length<3){ campoErro('fLogradouro','Informe a rua ou avenida.'); okEnd=false; } else campoOk('fLogradouro');
+    if(!v('fNumero')){ campoErro('fNumero','Informe o número.'); okEnd=false; } else campoOk('fNumero');
+    if(v('fBairro').length<2){ campoErro('fBairro','Informe o bairro.'); okEnd=false; } else campoOk('fBairro');
+    if(onlyDigits(v('fCep')).length!==8){ campoErro('fCep','Informe o CEP com 8 dígitos.'); okEnd=false; } else campoOk('fCep');
+    if(v('fCidade').length<2){ campoErro('fCidade','Informe a cidade.'); okEnd=false; } else campoOk('fCidade');
+    if(v('fUf').length!==2){ campoErro('fUf','Selecione a UF.'); okEnd=false; } else campoOk('fUf');
+    if(!okEnd){ toast('Preencha o endereço completo (logradouro, nº, bairro, CEP com 8 dígitos, cidade e UF).','warn'); return; }
+    wizGo(wizMenor?5:6); return;
+  }
+  if(wizStep===5 && wizMenor){
+    let okResp=true;
+    if(v('fRespNome').length<3){ campoErro('fRespNome','Informe o nome completo do responsável.'); okResp=false; } else campoOk('fRespNome');
+    if(!validaCpf(v('fRespCpf'))){ campoErro('fRespCpf','Informe um CPF válido do responsável.'); okResp=false; } else campoOk('fRespCpf');
+    if(!validaTel(v('fRespTel'))){ campoErro('fRespTel','Informe um telefone válido do responsável, com DDD.'); okResp=false; } else campoOk('fRespTel');
+    if(!okResp){ toast('Menor de idade: preencha nome, CPF e telefone do responsável.','err'); return; }
+    wizGo(6); return;
+  }
   wizGo(wizStep+1);
 }
 function wizBack(){ if(wizStep<=1) return; if(wizStep===6) wizGo(wizMenor?5:4); else if(wizStep===5) wizGo(4); else wizGo(wizStep-1); }
@@ -496,20 +675,20 @@ function atualizaResumoCad(){
 
 function renderForm(){
   const area = $('formArea'); $('successArea').classList.add('hidden'); selectedPacienteId=null; wizStep=1; wizMenor=false;
-  document.querySelectorAll('#pathSwitcher .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.path===path));
+  document.querySelectorAll('#pathSwitcher .seg-btn').forEach(b=>{ const on=b.dataset.path===path; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
   let html='';
   if(path==='novo'){
     html = `<div class="glass-strong rounded-2xl p-6">
       <h3 class="font-black text-lg flex items-center gap-2 mb-1" style="color:var(--accent)">${icon('user-plus','w-5 h-5')} Cadastro de novo paciente</h3>
       <p class="text-xs font-bold mb-4" style="color:var(--ink-soft)">Preencha passo a passo — é rápido.</p>
-      <div class="flex gap-1.5 items-center justify-center mb-5"><span class="wiz-dot active"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span></div>
+      <div class="mb-4"><div class="flex items-center justify-between gap-3 mb-2"><span id="wizProgressLabel" class="text-xs font-black" style="color:var(--ink-soft)" aria-hidden="true">Passo 1 de 6 — Seu nome</span><span id="draftNote" class="draft-note">${icon('save','w-3.5 h-3.5')} Rascunho salvo neste aparelho</span></div><div id="wizProgressTrack" class="wiz-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="Progresso do cadastro"><div id="wizProgressFill" class="wiz-progress-fill" style="width:17%"></div></div><span id="wizProgressSr" class="sr-only" aria-live="polite">Passo 1 de 6: Seu nome</span><div class="flex gap-1.5 items-center justify-center mt-3" aria-hidden="false"><span class="wiz-dot active"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span><span class="wiz-dot"></span></div></div>
       <div class="min-h-[220px]">
-        <div class="wiz-step active"><p class="text-xs ink-faint font-bold mb-3">Passo 1 de 6</p><label class="text-sm font-black block mb-2" style="color:var(--ink)">Nome completo *</label><input id="fNome" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Seu nome completo" autocomplete="name"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Nome social (opcional)</label><input id="fNomeSocial" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Como prefere ser chamado"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Sexo atribuído *</label><select id="fSexo" class="glass-input w-full rounded-xl px-4 py-3 text-sm"><option value="">Selecione…</option><option>Masculino</option><option>Feminino</option><option>Outro</option><option>Prefiro não informar</option></select></div>
-        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-3">Passo 2 de 6</p><label class="text-sm font-black block mb-2" style="color:var(--ink)">CPF *</label><input id="fCpf" data-mask="cpf" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="000.000.000-00" inputmode="numeric"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Data de nascimento *</label><input id="fDataNasc" data-mask="data" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="DD/MM/AAAA" inputmode="numeric"/></div>
-        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-3">Passo 3 de 6</p><label class="text-sm font-black block mb-2" style="color:var(--ink)">Nome da mãe *</label><input id="fMae" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Nome completo da mãe"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Telefone / WhatsApp *</label><input id="fTel" data-mask="telefone" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="(00) 00000-0000" inputmode="tel"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">E-mail (opcional)</label><input id="fEmail" type="email" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="seu@email.com"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Prontuário (opcional)</label><input id="fPront" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="Se já tiver"/></div>
-        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-3">Passo 4 de 6 — Endereço</p><label class="text-sm font-black block mb-2" style="color:var(--ink)">Logradouro *</label><input id="fLogradouro" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Rua, avenida…"/><div class="flex gap-2 mb-3"><div class="flex-1"><label class="text-xs font-black block mb-1" style="color:var(--ink)">Nº *</label><input id="fNumero" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="Nº"/></div><div class="flex-1"><label class="text-xs font-black block mb-1" style="color:var(--ink)">Complemento</label><input id="fComplemento" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="Apto, bloco…"/></div></div><label class="text-sm font-black block mb-2" style="color:var(--ink)">Bairro *</label><input id="fBairro" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Seu bairro"/><div class="flex gap-2 mb-3"><div class="flex-1"><label class="text-xs font-black block mb-1" style="color:var(--ink)">CEP *</label><input id="fCep" data-mask="cep" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code"/></div><div class="w-16"><label class="text-xs font-black block mb-1" style="color:var(--ink)">UF *</label><select id="fUf" class="glass-input w-full rounded-xl px-2 py-2.5 text-sm"><option value="">UF</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select></div></div><label class="text-sm font-black block mb-2" style="color:var(--ink)">Cidade *</label><input id="fCidade" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="Sua cidade"/></div>
-        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-3">Passo 5 de 6 — Responsável (menor de idade)</p><div class="rounded-xl border border-amber-300 bg-amber-50/60 p-3 mb-3 text-xs font-bold text-amber-800">Você informou menor de 18 anos. Precisamos dos dados do responsável legal.</div><label class="text-sm font-black block mb-2" style="color:var(--ink)">Nome do responsável *</label><input id="fRespNome" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Nome completo"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">CPF do responsável *</label><input id="fRespCpf" data-mask="cpf" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="000.000.000-00" inputmode="numeric"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">Telefone do responsável *</label><input id="fRespTel" data-mask="tel" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="(00) 00000-0000" inputmode="tel"/><label class="text-sm font-black block mb-2" style="color:var(--ink)">E-mail do responsável (opcional)</label><input id="fRespEmail" type="email" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="responsavel@email.com"/></div>
-        <div class="wiz-step text-center py-2"><p class="text-xs ink-faint font-bold mb-3">Passo 6 de 6 — confirmação</p><div id="wizResumo" class="glass rounded-xl p-4 text-left text-sm font-bold mb-4"></div><p class="text-xs ink-faint font-bold">Ao finalizar, você poderá escolher um dia e horário para sua sessão.</p></div>
+        <div class="wiz-step active"><p class="text-xs ink-faint font-bold mb-1">Passo 1 de 6</p><p class="wiz-step-title mb-3">Seu nome</p><label for="fNome" class="text-sm font-black block mb-2" style="color:var(--ink)">Nome completo *</label><input id="fNome" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Seu nome completo" autocomplete="name"/><label for="fNomeSocial" class="text-sm font-black block mb-2" style="color:var(--ink)">Nome social (opcional)</label><input id="fNomeSocial" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Como prefere ser chamado"/><label for="fSexo" class="text-sm font-black block mb-2" style="color:var(--ink)">Sexo atribuído *</label><select id="fSexo" class="glass-input w-full rounded-xl px-4 py-3 text-sm"><option value="">Selecione…</option><option>Masculino</option><option>Feminino</option><option>Outro</option><option>Prefiro não informar</option></select></div>
+        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-1">Passo 2 de 6</p><p class="wiz-step-title mb-3">CPF e nascimento</p><label for="fCpf" class="text-sm font-black block mb-2" style="color:var(--ink)">CPF *</label><input id="fCpf" data-mask="cpf" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="000.000.000-00" inputmode="numeric"/><label for="fDataNasc" class="text-sm font-black block mb-2" style="color:var(--ink)">Data de nascimento *</label><input id="fDataNasc" data-mask="data" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="DD/MM/AAAA" inputmode="numeric"/></div>
+        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-1">Passo 3 de 6</p><p class="wiz-step-title mb-3">Contato</p><label for="fMae" class="text-sm font-black block mb-2" style="color:var(--ink)">Nome da mãe *</label><input id="fMae" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Nome completo da mãe"/><label for="fTel" class="text-sm font-black block mb-2" style="color:var(--ink)">Telefone / WhatsApp *</label><input id="fTel" data-mask="telefone" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="(00) 00000-0000" inputmode="tel"/><label for="fEmail" class="text-sm font-black block mb-2" style="color:var(--ink)">E-mail (opcional)</label><input id="fEmail" type="email" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="seu@email.com"/><label for="fPront" class="text-sm font-black block mb-2" style="color:var(--ink)">Prontuário (opcional)</label><input id="fPront" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="Se já tiver"/></div>
+        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-1">Passo 4 de 6</p><p class="wiz-step-title mb-3">Endereço</p><label for="fLogradouro" class="text-sm font-black block mb-2" style="color:var(--ink)">Logradouro *</label><input id="fLogradouro" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Rua, avenida…"/><div class="flex gap-2 mb-3"><div class="flex-1"><label for="fNumero" class="text-xs font-black block mb-1" style="color:var(--ink)">Nº *</label><input id="fNumero" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="Nº"/></div><div class="flex-1"><label for="fComplemento" class="text-xs font-black block mb-1" style="color:var(--ink)">Complemento</label><input id="fComplemento" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="Apto, bloco…"/></div></div><label for="fBairro" class="text-sm font-black block mb-2" style="color:var(--ink)">Bairro *</label><input id="fBairro" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Seu bairro"/><div class="flex gap-2 mb-3"><div class="flex-1"><label for="fCep" class="text-xs font-black block mb-1" style="color:var(--ink)">CEP *</label><input id="fCep" data-mask="cep" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code"/></div><div class="w-16"><label for="fUf" class="text-xs font-black block mb-1" style="color:var(--ink)">UF *</label><select id="fUf" class="glass-input w-full rounded-xl px-2 py-2.5 text-sm"><option value="">UF</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select></div></div><label for="fCidade" class="text-sm font-black block mb-2" style="color:var(--ink)">Cidade *</label><input id="fCidade" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="Sua cidade"/></div>
+        <div class="wiz-step"><p class="text-xs ink-faint font-bold mb-1">Passo 5 de 6</p><p class="wiz-step-title mb-3">Responsável (menor de idade)</p><div class="rounded-xl border border-amber-300 bg-amber-50/60 p-3 mb-3 text-xs font-bold text-amber-800">Você informou menor de 18 anos. Precisamos dos dados do responsável legal.</div><label for="fRespNome" class="text-sm font-black block mb-2" style="color:var(--ink)">Nome do responsável *</label><input id="fRespNome" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="Nome completo"/><label for="fRespCpf" class="text-sm font-black block mb-2" style="color:var(--ink)">CPF do responsável *</label><input id="fRespCpf" data-mask="cpf" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="000.000.000-00" inputmode="numeric"/><label for="fRespTel" class="text-sm font-black block mb-2" style="color:var(--ink)">Telefone do responsável *</label><input id="fRespTel" data-mask="tel" class="glass-input w-full rounded-xl px-4 py-3 text-sm mb-3" placeholder="(00) 00000-0000" inputmode="tel"/><label for="fRespEmail" class="text-sm font-black block mb-2" style="color:var(--ink)">E-mail do responsável (opcional)</label><input id="fRespEmail" type="email" class="glass-input w-full rounded-xl px-4 py-3 text-sm" placeholder="responsavel@email.com"/></div>
+        <div class="wiz-step text-center py-2"><p class="text-xs ink-faint font-bold mb-1">Passo 6 de 6</p><p class="wiz-step-title mb-3">Confirmação</p><div id="wizResumo" class="glass rounded-xl p-4 text-left text-sm font-bold mb-4"></div><p class="text-xs ink-faint font-bold">Ao finalizar, você poderá escolher um dia e horário para sua sessão.</p></div>
       </div>
       <div class="flex gap-2 mt-6 justify-between"><button id="wizBack" class="btn btn-ghost rounded-xl px-5 py-2.5 text-sm" style="visibility:hidden">${icon('arrow-left','w-4 h-4')} Voltar</button><button id="wizNext" class="btn btn-primary rounded-xl px-6 py-2.5 text-sm font-black">Próximo ${icon('arrow-right','w-4 h-4')}</button><button id="wizFinish" class="btn btn-primary rounded-xl px-6 py-2.5 text-sm font-black hidden">Finalizar cadastro ${icon('check','w-4 h-4')}</button></div>
     </div>`;
@@ -518,17 +697,17 @@ function renderForm(){
       <h3 class="font-black text-lg flex items-center gap-2" style="color:var(--accent2)">${icon('search','w-5 h-5')} Já sou paciente</h3>
       <div class="relative">
         ${icon('search','w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2')}
-        <input id="fBusca" class="glass-input rounded-lg pl-9 pr-3 py-2.5 text-sm w-full font-bold" placeholder="Digite seu nome..." autocomplete="off">
+        <label for="fBusca" class="sr-only">Buscar paciente por nome, CPF ou telefone</label><input id="fBusca" class="glass-input rounded-lg pl-9 pr-3 py-2.5 text-sm w-full font-bold" placeholder="Digite seu nome completo..." autocomplete="off" aria-describedby="buscaAjuda"><p id="buscaAjuda" class="text-xs font-bold mt-1.5" style="color:var(--ink-faint)">Use nome completo, CPF ou telefone para encontrar seu cadastro.</p>
         <div id="fBuscaLista" class="hidden absolute left-0 right-0 top-full mt-1 rounded-xl glass-strong max-h-56 overflow-y-auto z-20 shadow-xl"></div>
       </div>
       <div id="pacienteInfo"></div>
       <div id="agendamentoBox" class="hidden space-y-3 pt-2 border-t" style="border-color:var(--hairline)">
         <p class="text-xs font-black flex items-center gap-1.5" style="color:var(--accent)">${icon('calendar-plus','w-4 h-4')} Solicitar agendamento — apenas horários livres aparecem</p>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Dia</label><input type="date" id="fData" min="${todayISO()}" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold"></div>
-          <div><label class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Horário</label><select id="fHora" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold"><option value="">escolha o dia</option></select></div>
+          <div><label for="fData" class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Dia</label><input type="date" id="fData" min="${todayISO()}" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold"></div>
+          <div><label for="fHora" class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Horário</label><select id="fHora" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold"><option value="">escolha o dia</option></select></div>
         </div>
-        <div><label class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Mensagem (opcional)</label><input id="fMsg" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold" placeholder="Ex: preciso remarcar, prefiro tarde..."></div>
+        <div><label for="fMsg" class="text-xs font-black block mb-1" style="color:var(--ink-soft)">Mensagem (opcional)</label><input id="fMsg" class="glass-input rounded-lg px-3 py-2.5 text-sm w-full font-bold" placeholder="Ex: preciso remarcar, prefiro tarde..."></div>
         <button id="btnSolicitar" class="btn btn-primary rounded-xl px-5 py-3 text-sm w-full justify-center">${icon('send','w-4 h-4')} Enviar solicitação</button>
       </div>
       ${state.pacientes.length===0?'<p class="text-xs font-bold text-center" style="color:var(--ink-faint)">Nenhum paciente cadastrado ainda — use a aba "Novo paciente".</p>':''}
@@ -542,20 +721,23 @@ function renderForm(){
 
 function bindForm(){
   if(path==='novo'){
+    DRAFT_FIELDS.forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ campoOk(id); salvarRascunho(); }); });
+    const __rasc = carregarRascunho();
+    if(__rasc && __rasc.vals && Object.values(__rasc.vals).some(v=>String(v||'').trim())){ aplicarRascunho(__rasc); }
     $('wizNext').addEventListener('click', wizNext);
     $('wizBack').addEventListener('click', wizBack);
     $('wizFinish').addEventListener('click', ()=>{
       const nome=$('fNome').value.trim(), dataNasc=$('fDataNasc').value.trim(), tel=$('fTel').value.trim(), pront=$('fPront').value.trim();
       const idade=idadeFromData(dataNasc);
-      if(nome.length<3 || idade==null || !validaTel(tel)){ toast('Preencha nome completo, data de nascimento válida e telefone com DDD.','warn'); return; }
+      if(nome.length<3 || idade==null || !validaTel(tel)){ if(nome.length<3) campoErro('fNome','Informe seu nome completo.'); if(idade==null) campoErro('fDataNasc','Informe uma data válida no formato DD/MM/AAAA.'); if(!validaTel(tel)) campoErro('fTel','Informe um telefone válido, com DDD.'); toast('Preencha nome completo, data de nascimento válida e telefone com DDD.','warn'); return; }
       let responsavel=null;
       if(wizMenor){ responsavel={nome:$('fRespNome').value.trim(), telefone:$('fRespTel').value.trim(), cpf:$('fRespCpf').value.trim(), email:($('fRespEmail')?$('fRespEmail').value.trim():'')}; }
       state = load();
       const cpf = onlyDigits($('fCpf') ? $('fCpf').value : '');
       const dup = state.pacientes.find(p=> (cpf && onlyDigits(p.cpf)===cpf) || (normalizaNome(p.nome)===normalizaNome(nome) && onlyDigits(p.telefone)===onlyDigits(tel)));
-      if(dup){ toast('Já existe um cadastro com este CPF ou com este nome e telefone. Use a aba "Já sou paciente".','warn'); return; }
-      state.pacientes.push({id:uid(),nome,idade,dataNascimento:dataNasc,cpf:($('fCpf')? $('fCpf').value.trim():'') ,nomeSocial:($('fNomeSocial')? $('fNomeSocial').value.trim():''),sexo:($('fSexo')? $('fSexo').value:''),nomeMae:($('fMae')? $('fMae').value.trim():''),email:($('fEmail')? $('fEmail').value.trim():''),endereco:{logradouro:($('fLogradouro')? $('fLogradouro').value.trim():''),numero:($('fNumero')? $('fNumero').value.trim():''),complemento:($('fComplemento')? $('fComplemento').value.trim():''),bairro:($('fBairro')? $('fBairro').value.trim():''),cep:($('fCep')? $('fCep').value.trim():''),cidade:($('fCidade')? $('fCidade').value.trim():''),uf:($('fUf')? $('fUf').value:'')},prontuario:pront,telefone:tel,terapeutaId:null,diaFix:null,horaFix:null,status:'triagem',responsavel});
-      if(!save()) return; showSuccess('cadastro', nome);
+      if(dup){ toast('Encontramos um cadastro com estes dados ('+dup.nome+'). Abrimos a busca para você usar seu cadastro.','warn'); path='existente'; renderForm(); const __b=$('fBusca'); if(__b){ __b.value=nome; __b.dispatchEvent(new Event('input',{bubbles:true})); } return; }
+      state.pacientes.push({id:uid(),nome,idade,dataNascimento:dataNasc,cpf:($('fCpf')? $('fCpf').value.trim():'') ,nomeSocial:($('fNomeSocial')? $('fNomeSocial').value.trim():''),sexo:($('fSexo')? $('fSexo').value:''),nomeMae:($('fMae')? $('fMae').value.trim():''),email:($('fEmail')? $('fEmail').value.trim():''),endereco:{logradouro:($('fLogradouro')? $('fLogradouro').value.trim():''),numero:($('fNumero')? $('fNumero').value.trim():''),complemento:($('fComplemento')? $('fComplemento').value.trim():''),bairro:($('fBairro')? $('fBairro').value.trim():''),cep:($('fCep')? $('fCep').value.trim():''),cidade:($('fCidade')? $('fCidade').value.trim():''),uf:($('fUf')? $('fUf').value:'')},prontuario:pront,telefone:tel,terapeutaId:null,diaFix:null,horaFix:null,status:'triagem',solicitadoEm:todayISO(),responsavel});
+      if(!save()) return; apagarRascunho(); showSuccess('cadastro', nome);
     });
   } else {
     state=load(); ensureUsuarios();
@@ -577,27 +759,30 @@ function bindForm(){
         lista.classList.remove('hidden');
         lista.querySelectorAll('.search-result').forEach(el=>el.addEventListener('click',()=>selecionarPaciente(el.dataset.pid)));
       };
+      const buscarLocal=function(){
+        const tokens=q.split(/\s+/).filter(Boolean);
+        const matches = state.pacientes.filter(p=>{
+          const nn=normalizaNome(p.nome);
+          const byName = tokens.length ? tokens.every(t=>nn.includes(t)) : false;
+          const byCpf = dqc.length>=5 && onlyDigits(p.cpf||'').includes(dqc);
+          const byTel = dq.length>=4 && onlyDigits(p.telefone||'').includes(dq);
+          const byPront = q.length>=2 && normalizaNome(p.prontuario||'').includes(q);
+          if(tokens.length===0) return byCpf || byTel || byPront;
+          return byName || byCpf || byTel || byPront;
+        }).slice(0,6);
+        renderMatches(matches);
+      };
       const usarPortal = !!(window.ClinicaDB && typeof ClinicaDB.buscarPacientePortal === 'function' && ClinicaDB.modo === 'supabase');
       if(usarPortal){
         const termo = (busca.value||'').trim();
         ClinicaDB.buscarPacientePortal(termo).then(function(r){
-          if(!r || !r.ok){ lista.classList.add('hidden'); return; }
+          if(!r || !r.ok){ buscarLocal(); return; }
           const matches = (r.data||[]).slice(0,3);
           renderMatches(matches);
-        }).catch(function(){ lista.classList.add('hidden'); });
+        }).catch(function(){ buscarLocal(); });
         return;
       }
-      const tokens=q.split(/\s+/).filter(Boolean);
-      const matches = state.pacientes.filter(p=>{
-        const nn=normalizaNome(p.nome);
-        const byName = tokens.length ? tokens.every(t=>nn.includes(t)) : false;
-        const byCpf = dqc.length>=5 && onlyDigits(p.cpf||'').includes(dqc);
-        const byTel = dq.length>=4 && onlyDigits(p.telefone||'').includes(dq);
-        const byPront = q.length>=2 && normalizaNome(p.prontuario||'').includes(q);
-        if(tokens.length===0) return byCpf || byTel || byPront;
-        return byName || byCpf || byTel || byPront;
-      }).slice(0,6);
-      renderMatches(matches);
+      buscarLocal();
     };
     busca.addEventListener('input', atualizaLista);
     document.addEventListener('click', e=>{ if(!e.target.closest('#fBusca') && !e.target.closest('#fBuscaLista')) lista.classList.add('hidden'); });
@@ -624,7 +809,8 @@ function bindForm(){
       const dup=state.solicitacoes.find(s=>s.pacienteId===p.id && s.data===data && s.hora===hora && ['pendente','aprovada','sugerida'].includes(s.status));
       if(dup){ toast('Você já tem uma solicitação para este horário.','warn'); return; }
       if(!horasLivres(data, p.terapeutaId||null).includes(hora)){ toast('Horário indisponível (ocupado ou fora da disponibilidade do terapeuta).','err'); return; }
-      state.solicitacoes.push({id:uid(),pacienteId:p.id,terapeutaId:p.terapeutaId||null,data,hora,status:'pendente',mensagem:msg||'Solicitado pelo site.',salaId:null});
+      state.solicitacoes.push({id:uid(),pacienteId:p.id,terapeutaId:p.terapeutaId||null,data,hora,status:'pendente',mensagem:msg||'Solicitado pelo site.',salaId:null,solicitadoEm:todayISO()});
+      registrarHistorico(null,p.id,'solicitação criada','Paciente',data+' às '+hora);
       if(!save()) return;
       showSuccess('agendamento', p.nome);
     });
@@ -647,6 +833,49 @@ function showSuccess(tipo, nome){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+function atualizarInfoPaciente(){
+  try{ if(!selectedPacienteId) return; const p=(state.pacientes||[]).find(x=>x.id===selectedPacienteId); if(!p) return; selectedPaciente=p; const el=$('pacienteInfo'); if(el){ el.innerHTML=pacienteInfoHTML(p); if(window.lucide) lucide.createIcons(); } }catch(e){}
+}
+function oferecerVaga(ag){
+  try{ if(!ag || String(ag.data)<todayISO()) return; const s=(state.solicitacoes||[]).find(x=>x.status==='pendente' && x.data===ag.data && x.hora===ag.hora && (!ag.terapeutaId || !x.terapeutaId || x.terapeutaId===ag.terapeutaId)); if(!s) return; s.status='sugerida'; if(ag.terapeutaId) s.terapeutaId=ag.terapeutaId; if(ag.salaId) s.salaId=ag.salaId; s.mensagem='Vaga liberada: aceite este horário.'; registrarHistorico(ag.id,s.pacienteId,'vaga oferecida à lista de espera','Sistema',ag.data+' às '+ag.hora); }catch(e){}
+}
+window.confirmarPresencaPaciente=function(agId){
+  state=load(); const ag=(state.agendamentos||[]).find(a=>a.id===agId); if(!ag){ toast('Atendimento não encontrado.','err'); return; }
+  ag.confirmado=true; ag.confirmadoEm=new Date().toISOString();
+  registrarHistorico(ag.id,ag.pacienteId,'presença confirmada pelo paciente');
+  if(!save()) return; atualizarInfoPaciente(); toast('Presença confirmada. Obrigado!','ok');
+};
+window.cancelarAgendamentoPaciente=function(agId){
+  if(!confirm('Cancelar este horário? A vaga será liberada para outro paciente.')) return;
+  state=load(); const ag=(state.agendamentos||[]).find(a=>a.id===agId); if(!ag){ toast('Atendimento não encontrado.','err'); return; }
+  ag.status='desistiu';
+  registrarHistorico(ag.id,ag.pacienteId,'cancelado pelo paciente','Paciente',ag.data+' às '+ag.hora);
+  oferecerVaga(ag);
+  if(!save()) return; atualizarInfoPaciente(); toast('Horário cancelado. A vaga foi liberada.','ok');
+};
+window.aceitarSugestao=function(solId){
+  state=load(); const s=(state.solicitacoes||[]).find(x=>x.id===solId);
+  if(!s || s.status!=='sugerida'){ toast('Esta sugestão não está mais disponível.','warn'); atualizarInfoPaciente(); return; }
+  if(String(s.data)<todayISO() || !horasLivres(s.data,s.terapeutaId,s.id).includes(s.hora)){ toast('Este horário não está mais livre. Fale com a clínica.','err'); return; }
+  const sala=(state.salas||[]).find(sa=>sa.ativa!==false && !salaOcupada(sa.id,s.data,s.hora,30));
+  const salaId=s.salaId||(sala?sala.id:null);
+  const agId=uid();
+  state.agendamentos.push({id:agId,pacienteId:s.pacienteId,terapeutaId:s.terapeutaId||null,data:s.data,hora:s.hora,salaId:salaId,status:'agendado',confirmado:true,confirmadoEm:new Date().toISOString()});
+  s.status='aprovada'; s.salaId=salaId;
+  registrarHistorico(agId,s.pacienteId,'sugestão aceita pelo paciente','Paciente',s.data+' às '+s.hora);
+  if(!save()) return; atualizarInfoPaciente(); toast('Horário aceito e agendado.','ok');
+};
+window.recusarSugestao=function(solId){
+  state=load(); const s=(state.solicitacoes||[]).find(x=>x.id===solId); if(!s || s.status!=='sugerida'){ toast('Esta sugestão não está mais disponível.','warn'); atualizarInfoPaciente(); return; }
+  s.status='recusada'; registrarHistorico(null,s.pacienteId,'sugestão recusada pelo paciente','Paciente');
+  if(!save()) return; atualizarInfoPaciente(); toast('Sugestão recusada.','ok');
+};
+window.cancelarSolicitacaoPaciente=function(solId){
+  state=load(); const s=(state.solicitacoes||[]).find(x=>x.id===solId); if(!s || !['pendente','sugerida'].includes(s.status)){ toast('Esta solicitação não está mais aberta.','warn'); atualizarInfoPaciente(); return; }
+  s.status='recusada'; registrarHistorico(null,s.pacienteId,'solicitação cancelada pelo paciente','Paciente');
+  if(!save()) return; atualizarInfoPaciente(); toast('Solicitação cancelada.','ok');
+};
+
 document.querySelectorAll('#pathSwitcher .seg-btn').forEach(b=>b.addEventListener('click',()=>{ path=b.dataset.path; renderForm(); }));
 renderForm();
 function openInfoModal(){ const m=document.getElementById('infoModal'); if(m){ m.classList.remove('hidden'); m.style.display='flex'; document.body.style.overflow='hidden'; } }
@@ -658,7 +887,7 @@ if(__imc) __imc.addEventListener('click', closeInfoModal);
 if(__imb) __imb.addEventListener('click', closeInfoModal);
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeInfoModal(); });
 const __fc=$('flipCard'), __ff=$('flipFront'), __vb=$('flipVoltar');
-if(__ff) __ff.addEventListener('click', ()=>{ __fc.classList.add('flipped'); });
+if(__ff){ __ff.setAttribute('tabindex','0'); __ff.setAttribute('role','button'); __ff.setAttribute('aria-label','Clique no logo para começar o agendamento'); __ff.addEventListener('click', ()=>{ __fc.classList.add('flipped'); const f=document.querySelector('#formArea input, #formArea select'); if(f){ try{f.focus({preventScroll:true});}catch(e){} } }); __ff.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); __ff.click(); } }); }
 if(__vb) __vb.addEventListener('click', ()=>{ __fc.classList.remove('flipped'); });
 
 function ensureUsuarios(){
@@ -701,6 +930,7 @@ window.addEventListener('focus', ()=>{ sincronizarLocal(); ClinicaDB.atualizar()
 ClinicaDB.onErro = msg => { try{ toast(msg,'err'); }catch(e){} };
 ClinicaDB.onChange = () => { sincronizarLocal(); };
 ClinicaDB.iniciar().then(r=>{ if(r && r.ok) sincronizarLocal(); }).catch(()=>{});
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 })();
 </script>
 </body>

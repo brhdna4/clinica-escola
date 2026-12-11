@@ -65,9 +65,9 @@
       terapeutas: lim(raw.terapeutas), salas: lim(raw.salas),
       usuarios: lim(raw.usuarios), pacientes: lim(raw.pacientes),
       solicitacoes: lim(raw.solicitacoes), agendamentos: lim(raw.agendamentos),
-      usoSalas: lim(raw.usoSalas)
+      usoSalas: lim(raw.usoSalas), bloqueios: lim(raw.bloqueios), historico: lim(raw.historico)
     };
-    const todos = [...s.terapeutas, ...s.salas, ...s.usuarios, ...s.pacientes, ...s.solicitacoes, ...s.agendamentos, ...s.usoSalas];
+    const todos = [...s.terapeutas, ...s.salas, ...s.usuarios, ...s.pacientes, ...s.solicitacoes, ...s.agendamentos, ...s.usoSalas, ...s.bloqueios, ...s.historico];
     if (todos.some(x => !x || typeof x !== 'object' || !safeId(x.id))) return null;
     const stPac = new Set(['agendado', 'triagem', 'vinculado', 'desistiu']);
     const stSol = new Set(['pendente', 'aprovada', 'recusada', 'sugerida']);
@@ -78,6 +78,8 @@
     if (s.solicitacoes.some(x => !safeDate(x.data) || !safeTime(x.hora) || !stSol.has(x.status))) return null;
     if (s.agendamentos.some(x => !safeDate(x.data) || !safeTime(x.hora) || !stAg.has(x.status))) return null;
     if (s.usoSalas.some(x => !safeDate(x.data) || !safeTime(x.horaInicio) || !Number.isFinite(x.duracaoMin) || x.duracaoMin < 1 || x.duracaoMin > 600)) return null;
+    if (s.bloqueios.some(b => !safeDate(b.dataInicio) || (b.dataFim && !safeDate(b.dataFim)) || (b.horaInicio && !safeTime(b.horaInicio)) || (b.horaFim && !safeTime(b.horaFim)) || (b.tipo && !['geral', 'terapeuta', 'sala'].includes(b.tipo)))) return null;
+    if (s.historico.some(h => typeof h.acao !== 'string' || h.acao.length > 200)) return null;
     if (s.terapeutas.some(t => typeof t.nome !== 'string' || t.nome.length > 200 || (t.disponibilidade && Object.values(t.disponibilidade).some(arr => !Array.isArray(arr) || arr.some(h => !SLOTS.includes(h)))))) return null;
     return s;
   }

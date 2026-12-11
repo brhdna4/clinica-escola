@@ -1,0 +1,19 @@
+{
+  "name": "Clínica-Escola de Psicologia — Anhanguera",
+  "short_name": "Clínica-Escola",
+  "description": "Agendamento e gestão da Clínica-Escola de Psicologia.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
